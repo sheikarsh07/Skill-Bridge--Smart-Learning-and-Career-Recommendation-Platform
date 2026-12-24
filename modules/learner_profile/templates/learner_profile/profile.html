@@ -1,0 +1,304 @@
+{% extends "learner_profile/base.html" %}
+
+{% block title %}Learner Dashboard — SkillBridge{% endblock %}
+
+{% block content %}
+  <div id="profile-root" data-learner-id="{{ learner_id }}">
+    <div class="breadcrumb-row">
+      <a href="{{ url_for('learner_profile.index_page') }}" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M19 12H5"></path>
+          <path d="m12 19-7-7 7-7"></path>
+        </svg>
+        Back to Learner Directory
+      </a>
+      <a id="api-json-link" class="api-link hidden" target="_blank" rel="noopener noreferrer">
+        View JSON API
+      </a>
+    </div>
+
+    <!-- Loading State -->
+    <div id="profile-loading" class="card state-box state-box-lg">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Loading learner profile...</span>
+    </div>
+
+    <!-- Error / Not Found State -->
+    <div id="profile-error" class="card empty-state hidden" role="alert">
+      <div class="empty-icon empty-icon-error" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h2 class="empty-title" id="profile-error-title">Profile not found</h2>
+      <p class="empty-text" id="profile-error-text">
+        The requested learner profile could not be loaded.
+      </p>
+      <a href="{{ url_for('learner_profile.index_page') }}" class="btn btn-primary" style="margin-top: 14px;">
+        Return to Directory
+      </a>
+    </div>
+
+    <!-- Loaded Dashboard -->
+    <div id="profile-content" class="hidden">
+      <!-- Profile Summary Card -->
+      <section class="card profile-hero" aria-label="Learner summary">
+        <div class="profile-hero-main">
+          <div class="avatar avatar-lg" id="profile-avatar" aria-hidden="true">--</div>
+          <div class="profile-identity">
+            <div class="profile-name-row">
+              <h1 id="profile-name" class="profile-name">—</h1>
+              <span id="profile-career-badge" class="career-badge">—</span>
+            </div>
+            <p id="profile-email" class="profile-email">—</p>
+            <div id="profile-meta" class="profile-meta-list"></div>
+          </div>
+        </div>
+
+        <div class="profile-hero-actions">
+          <button type="button" id="edit-profile-btn" class="btn btn-secondary">
+            Edit Profile
+          </button>
+          <button type="button" id="delete-profile-btn" class="btn btn-danger-outline">
+            Delete Profile
+          </button>
+        </div>
+      </section>
+
+      <!-- Compact Summary Strip -->
+      <section class="summary-strip" aria-label="Profile overview">
+        <div class="stat-tile">
+          <span class="stat-label">Target Career</span>
+          <span id="stat-career" class="stat-value stat-value-text">—</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Existing Skills</span>
+          <span id="stat-skills" class="stat-value">0</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Completed Courses</span>
+          <span id="stat-courses" class="stat-value">0</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Last Updated</span>
+          <span id="stat-updated" class="stat-value stat-value-text">—</span>
+        </div>
+      </section>
+
+      <!-- Two-Column Management Workspace -->
+      <div class="dashboard-grid">
+        <!-- Skills Management Card -->
+        <section class="card" aria-labelledby="skills-heading">
+          <div class="card-header">
+            <div class="header-with-count">
+              <h2 id="skills-heading" class="card-title">Existing Skills</h2>
+              <span id="skills-count-badge" class="count-badge">0</span>
+            </div>
+            <p class="card-subtitle">Add technical skills you already know. Click &times; to remove.</p>
+          </div>
+
+          <form id="skill-form" class="inline-form" novalidate>
+            <div class="inline-input-wrap">
+              <input
+                type="text"
+                id="skill-input"
+                name="skill_name"
+                class="input"
+                placeholder="e.g., Python, SQL, C++, Node.js"
+                maxlength="60"
+                aria-label="New technical skill"
+                required
+              />
+            </div>
+            <button type="submit" id="skill-submit" class="btn btn-primary">
+              Add Skill
+            </button>
+          </form>
+          <p id="skill-error" class="field-error hidden" role="alert"></p>
+
+          <div class="skills-container">
+            <div id="skills-empty" class="inline-empty hidden">
+              No skills added yet. Enter a skill above or choose from the suggestions below.
+            </div>
+            <ul id="skills-list" class="chip-list" aria-label="Added technical skills"></ul>
+          </div>
+
+          <div class="suggestions-block">
+            <span class="suggestions-label">Quick add:</span>
+            <div id="suggested-skills" class="suggestion-list" aria-label="Suggested skills"></div>
+          </div>
+        </section>
+
+        <!-- Completed Courses Card -->
+        <section class="card" aria-labelledby="courses-heading">
+          <div class="card-header">
+            <div class="header-with-count">
+              <h2 id="courses-heading" class="card-title">Completed Courses</h2>
+              <span id="courses-count-badge" class="count-badge">0</span>
+            </div>
+            <p class="card-subtitle">Record courses you have finished, including provider and date if known.</p>
+          </div>
+
+          <form id="course-form" class="course-form" novalidate>
+            <div id="course-alert" class="alert alert-error hidden" role="alert"></div>
+
+            <div class="form-group">
+              <label for="course-name" class="label">Course Name <span class="required-mark">*</span></label>
+              <input
+                type="text"
+                id="course-name"
+                name="course_name"
+                class="input"
+                placeholder="e.g., SQL for Data Analysis"
+                maxlength="150"
+                required
+              />
+              <p class="field-error hidden" data-error-for="course_name"></p>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="course-provider" class="label">Provider</label>
+                <input
+                  type="text"
+                  id="course-provider"
+                  name="provider"
+                  class="input"
+                  placeholder="e.g., Coursera, Udemy"
+                  maxlength="100"
+                />
+                <p class="field-error hidden" data-error-for="provider"></p>
+              </div>
+
+              <div class="form-group">
+                <label for="course-date" class="label">Completed Month</label>
+                <input
+                  type="month"
+                  id="course-date"
+                  name="completed_on"
+                  class="input"
+                />
+                <p class="field-error hidden" data-error-for="completed_on"></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="course-submit" class="btn btn-primary">
+                Add Course
+              </button>
+            </div>
+          </form>
+
+          <div class="courses-section">
+            <div id="courses-empty" class="inline-empty hidden">
+              No completed courses recorded yet.
+            </div>
+            <ul id="courses-list" class="course-list" aria-label="Completed courses"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="edit-modal-title" class="card-title">Edit Learner Profile</h2>
+        <button type="button" class="icon-btn" id="edit-modal-close" aria-label="Close modal">
+          &times;
+        </button>
+      </div>
+
+      <form id="edit-form" class="form-stack modal-body" novalidate>
+        <div id="edit-alert" class="alert alert-error hidden" role="alert"></div>
+
+        <div class="form-group">
+          <label for="edit-full-name" class="label">Full Name <span class="required-mark">*</span></label>
+          <input type="text" id="edit-full-name" name="full_name" class="input" required />
+          <p class="field-error hidden" data-error-for="full_name"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-email" class="label">Email Address <span class="required-mark">*</span></label>
+          <input type="email" id="edit-email" name="email" class="input" required />
+          <p class="field-error hidden" data-error-for="email"></p>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="edit-phone" class="label">Phone Number</label>
+            <input type="tel" id="edit-phone" name="phone" class="input" />
+            <p class="field-error hidden" data-error-for="phone"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-target-career" class="label">Target Career <span class="required-mark">*</span></label>
+            <select id="edit-target-career" name="target_career" class="input" required>
+              <option value="">Select career...</option>
+            </select>
+            <p class="field-error hidden" data-error-for="target_career"></p>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="edit-education" class="label">Education Level</label>
+            <select id="edit-education" name="education_level" class="input">
+              <option value="">Select level...</option>
+            </select>
+            <p class="field-error hidden" data-error-for="education_level"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-year" class="label">Year of Study</label>
+            <select id="edit-year" name="year_of_study" class="input">
+              <option value="">Select year...</option>
+            </select>
+            <p class="field-error hidden" data-error-for="year_of_study"></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-institution" class="label">Institution / College</label>
+          <input type="text" id="edit-institution" name="institution" class="input" />
+          <p class="field-error hidden" data-error-for="institution"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="edit-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="edit-save-btn" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title" class="card-title">Delete Learner Profile?</h2>
+        <button type="button" class="icon-btn" id="delete-modal-close" aria-label="Close modal">
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">
+          You are about to permanently delete <strong id="delete-learner-name">this learner</strong>,
+          including all of their saved skills and completed courses. This action cannot be undone.
+        </p>
+        <div id="delete-alert" class="alert alert-error hidden" role="alert" style="margin-top: 12px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="delete-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="delete-confirm-btn" class="btn btn-danger">Delete Profile</button>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('learner_profile.static', filename='profile.js') }}"></script>
+{% endblock %}

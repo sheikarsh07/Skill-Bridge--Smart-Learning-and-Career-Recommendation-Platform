@@ -1,0 +1,21 @@
+# Python virtual environment and cache files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local SQLite database (auto-created when the app runs)
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables & editor settings
+.env
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
