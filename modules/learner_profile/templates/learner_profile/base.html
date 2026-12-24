@@ -4,56 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}SkillBridge — Learner Profile{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}" />
   <link rel="stylesheet" href="{{ url_for('learner_profile.static', filename='style.css') }}" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="{{ url_for('learner_profile.index_page') }}" aria-label="SkillBridge Home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 18V8a2 2 0 0 1 2-2h4" />
-            <path d="M20 18V8a2 2 0 0 0-2-2h-4" />
-            <path d="M2 18h20" />
-            <path d="M10 6h4" />
-            <path d="M8 14c1.2-2.5 2.6-3.7 4-3.7s2.8 1.2 4 3.7" />
-          </svg>
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">SkillBridge</span>
-          <span class="brand-divider" aria-hidden="true"></span>
-          <span class="brand-module">Learner Profile</span>
-        </span>
-      </a>
-
-      <nav class="topbar-nav" aria-label="SkillBridge Modules">
-        <a
-          href="{{ url_for('learner_profile.index_page') }}"
-          class="nav-link {% block nav_directory_class %}{% endblock %}"
-        >
-          Learner Profiles
-        </a>
-        <a
-          href="/skill-gap"
-          class="nav-link"
-        >
-          Skill Gap
-        </a>
-        <a
-          href="/recommendations"
-          class="nav-link"
-        >
-          Recommendations
-        </a>
-        <a
-          href="/progress-reports"
-          class="nav-link"
-        >
-          Progress Reports
-        </a>
-      </nav>
-    </div>
-  </header>
+  {% set active_nav = 'learner_profile' %}
+  {% include 'partials/navbar.html' %}
 
   <main class="container page-main">
     {% block content %}{% endblock %}
