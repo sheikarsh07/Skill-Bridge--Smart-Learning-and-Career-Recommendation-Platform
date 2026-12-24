@@ -51,10 +51,20 @@ def skill_gap_page():
         initial_skills = SAMPLE_LEARNER_DATA["learner_skills"]
         initial_analysis = analyze_skill_gap(initial_skills, initial_role)
 
+    initial_category = next(
+        (
+            career["category"]
+            for career in careers
+            if career["name"] == initial_analysis["target_role"]
+        ),
+        "Career Track",
+    )
+
     return render_template(
         "skill_gap.html",
         careers=careers,
         initial_analysis=initial_analysis,
+        initial_category=initial_category,
         sample_profile=SAMPLE_LEARNER_DATA,
     )
 

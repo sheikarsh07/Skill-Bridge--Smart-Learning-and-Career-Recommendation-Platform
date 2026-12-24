@@ -28,6 +28,7 @@
         ? [...bootstrap.initialAnalysis.existing_skills]
         : [];
     let currentAnalysis = bootstrap.initialAnalysis;
+    let latestRequestId = 0;
 
     // Cached DOM references.
     const sidebar = document.getElementById("sidebar");
@@ -87,7 +88,7 @@
     }
 
     function isValidSkill(value) {
-        return value.length > 0 && value.length <= 60 && /[a-zA-Z]/.test(value);
+        return value.length > 0 && value.length <= 60 && /\p{L}/u.test(value);
     }
 
     function showAlert(message, type = "info") {
@@ -386,6 +387,7 @@
             skillInput.value = "";
         }
 
+        const requestId = ++latestRequestId;
         setLoading(true);
         try {
             const response = await fetch(analyzeUrl, {
@@ -398,6 +400,9 @@
             });
 
             const data = await response.json();
+            if (requestId !== latestRequestId) {
+                return;
+            }
             if (!response.ok) {
                 showAlert(data.error || "Unable to analyze skills. Please check your input.", "error");
                 return;
@@ -409,9 +414,13 @@
             renderQuickAddChips();
             renderAnalysis(data);
         } catch (error) {
-            showAlert("Could not reach the analysis server. Please ensure Flask is running.", "error");
+            if (requestId === latestRequestId) {
+                showAlert("Could not reach the analysis server. Please ensure Flask is running.", "error");
+            }
         } finally {
-            setLoading(false);
+            if (requestId === latestRequestId) {
+                setLoading(false);
+            }
         }
     }
 
@@ -456,6 +465,7 @@
             }
         } else if (event.key === "Backspace" && !skillInput.value && learnerSkills.length > 0) {
             removeSkillByIndex(learnerSkills.length - 1);
+            runAnalysis();
         }
     });
 
