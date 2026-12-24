@@ -1,1 +1,1 @@
-"""Modules package for the Skill Bridge platform."""
+"""Modules package for the Smart Learning Management & Skill Recommendation Platform."""

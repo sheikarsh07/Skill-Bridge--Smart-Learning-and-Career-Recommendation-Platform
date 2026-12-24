@@ -1,4 +1,5 @@
 # Python bytecode & caches
+# Python cache and bytecode
 __pycache__/
 *.py[cod]
 *$py.class
@@ -22,3 +23,17 @@ env/
 .pytest_cache/
 .coverage
 htmlcov/
+# Environment variables and secrets
+.env
+*.local
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
