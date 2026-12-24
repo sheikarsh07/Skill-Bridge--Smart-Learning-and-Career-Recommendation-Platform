@@ -139,6 +139,12 @@ class TestSkillGapAnalysis(unittest.TestCase):
         self.assertEqual(result["additional_skills"], ["Tableau"])
         self.assertEqual(result["coverage_percentage"], 37.5)
 
+    def test_invalid_learner_skills_type_raises_type_error(self):
+        """Passing unsupported types like int or dict should raise TypeError."""
+        for invalid_input in (123, {"Python": True}):
+            with self.assertRaises(TypeError):
+                analyze_skill_gap(invalid_input, "Data Analyst")
+
 
 class TestSkillGapRoutes(unittest.TestCase):
     """Integration tests for the Flask Blueprint routes."""
@@ -201,6 +207,44 @@ class TestSkillGapRoutes(unittest.TestCase):
         response = self.client.post("/api/skill-gap/analyze")
         self.assertEqual(response.status_code, 400)
         self.assertIn("error", response.get_json())
+
+    def test_analyze_api_non_object_json_returns_400(self):
+        """Sending a JSON array instead of an object should return HTTP 400."""
+        response = self.client.post("/api/skill-gap/analyze", json=["Python", "SQL"])
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("error", response.get_json())
+
+    def test_analyze_api_form_submission(self):
+        """POST /api/skill-gap/analyze should also support form-encoded data."""
+        response = self.client.post(
+            "/api/skill-gap/analyze",
+            data={"target_role": "Web Developer", "learner_skills": "HTML, CSS"},
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertEqual(data["target_role"], "Web Developer")
+        self.assertEqual(data["matched_skills"], ["HTML", "CSS"])
+        self.assertEqual(data["coverage_percentage"], 25.0)
+
+    def test_dashboard_query_params_and_category(self):
+        """GET /skill-gap?role=...&skills=... should render the matching role and category."""
+        response = self.client.get("/skill-gap?role=Web+Developer&skills=HTML,CSS")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="summaryRole">Web Developer<', response.data)
+        self.assertIn(b'id="summaryCategory">Web Engineering<', response.data)
+
+    def test_dashboard_invalid_query_role_falls_back(self):
+        """Invalid role query param should fall back cleanly to the default sample profile."""
+        response = self.client.get("/skill-gap?role=Astronaut")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="summaryRole">Data Analyst<', response.data)
+        self.assertIn(b'id="summaryCategory">Analytics<', response.data)
+
+    def test_health_endpoint(self):
+        """GET /health should return OK status for container health checks."""
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"status": "ok", "module": "skill_gap"})
 
 
 if __name__ == "__main__":
