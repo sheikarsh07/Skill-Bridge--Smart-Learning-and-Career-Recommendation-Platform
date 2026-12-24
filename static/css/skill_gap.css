@@ -83,13 +83,13 @@ code {
 /* App Shell */
 .app-shell {
     display: flex;
-    min-height: 100vh;
+    min-height: calc(100vh - var(--sb-nav-height, 64px));
 }
 
 /* Sidebar */
 .sidebar {
     position: fixed;
-    top: 0;
+    top: var(--sb-nav-height, 64px);
     left: 0;
     bottom: 0;
     width: var(--sidebar-width);
@@ -320,7 +320,7 @@ code {
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border-color);
     position: sticky;
-    top: 0;
+    top: var(--sb-nav-height, 64px);
     z-index: 20;
 }
 

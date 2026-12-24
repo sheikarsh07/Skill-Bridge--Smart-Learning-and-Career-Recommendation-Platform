@@ -119,6 +119,33 @@ class TestMainAppIntegration(unittest.TestCase):
         self.assertEqual(pdf_resp.headers["Content-Type"], "application/pdf")
         self.assertTrue(pdf_resp.data.startswith(b"%PDF-"))
 
+    def test_shared_navbar_renders_all_four_links_and_active_state(self) -> None:
+        pages = (
+            ("/", 'id="navLearnerProfileLink"', "Learner Profile"),
+            ("/learners/1", 'id="navLearnerProfileLink"', "Learner Profile"),
+            ("/skill-gap", 'id="navSkillGapLink"', "Skill Gap"),
+            ("/recommendations", 'id="navRecommendationsLink"', "Recommendations"),
+            ("/progress-reports", 'id="navProgressLink"', "Progress Reports"),
+            ("/progress-reports/report", 'id="navProgressLink"', "Progress Reports"),
+        )
+        for route, active_id, active_label in pages:
+            resp = self.client.get(route)
+            self.assertEqual(resp.status_code, 200, f"{route} returned {resp.status_code}")
+            html = resp.data.decode("utf-8")
+            # Exactly one shared global navigation bar per page
+            self.assertEqual(html.count('class="sb-global-nav no-print"'), 1, f"{route} navbar count")
+            # Shared stylesheet loaded
+            self.assertIn("css/navbar.css", html, f"{route} missing navbar.css")
+            # All 4 required links present
+            for link_text in ("Learner Profile", "Skill Gap", "Recommendations", "Progress Reports"):
+                self.assertIn(link_text, html, f"{route} missing nav link {link_text}")
+            # Active module highlighted with aria-current="page"
+            self.assertIn('aria-current="page"', html, f"{route} missing aria-current")
+            idx = html.index(active_id)
+            snippet = html[idx : idx + 260]
+            self.assertIn("is-active", snippet, f"{route} did not highlight {active_label}")
+            self.assertIn('aria-current="page"', snippet, f"{route} missing aria-current on {active_label}")
+
 
 if __name__ == "__main__":
     unittest.main()

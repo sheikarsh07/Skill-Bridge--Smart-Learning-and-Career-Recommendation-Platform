@@ -4,43 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skill Gap Analysis | SkillBridge Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/skill_gap.css') }}">
 </head>
 <body>
+    {% set active_nav = 'skill_gap' %}
+    {% include 'partials/navbar.html' %}
+
     <!-- Mobile backdrop overlay for the sidebar drawer -->
     <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
     <div class="app-shell">
-        <!-- Left Sidebar Navigation -->
-        <aside class="sidebar" id="sidebar" aria-label="Platform navigation">
-            <div class="brand">
-                <div class="brand-mark" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-                        <path d="M2 17l10 5 10-5"></path>
-                        <path d="M2 12l10 5 10-5"></path>
-                    </svg>
-                </div>
-                <div class="brand-text">
-                    <span class="brand-name">SkillBridge</span>
-                    <span class="brand-subtitle">Smart Learning Platform</span>
-                </div>
-            </div>
-
+        <!-- Left Sidebar: Career Shortcuts (module nav is in shared top navbar) -->
+        <aside class="sidebar" id="sidebar" aria-label="Career shortcuts">
             <nav class="sidebar-nav">
-                <div class="nav-section">
-                    <p class="nav-label">Active Module</p>
-                    <a href="{{ url_for('skill_gap.skill_gap_page') }}" class="nav-item active" aria-current="page">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <circle cx="12" cy="12" r="6"></circle>
-                            <circle cx="12" cy="12" r="2"></circle>
-                        </svg>
-                        <span>Skill Gap Analysis</span>
-                        <span class="nav-badge badge-live">Live</span>
-                    </a>
-                </div>
-
                 <div class="nav-section">
                     <p class="nav-label">Quick Career Switch</p>
                     <div class="career-shortcuts" id="careerShortcuts">
@@ -61,31 +38,6 @@
                     </div>
                 </div>
 
-                <div class="nav-section">
-                    <p class="nav-label">Platform Modules</p>
-                    <a href="/" class="nav-item">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                        <span>Learner Profile</span>
-                    </a>
-                    <a id="navRecommendationsLink" href="/recommendations" class="nav-item">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                        </svg>
-                        <span>Recommendations</span>
-                    </a>
-                    <a id="navProgressLink" href="/progress-reports" class="nav-item">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="18" y1="20" x2="18" y2="10"></line>
-                            <line x1="12" y1="20" x2="12" y2="4"></line>
-                            <line x1="6" y1="20" x2="6" y2="14"></line>
-                        </svg>
-                        <span>Progress &amp; Reports</span>
-                    </a>
-                </div>
             </nav>
 
             <div class="sidebar-footer">

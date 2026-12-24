@@ -84,6 +84,10 @@
     if (linkPrintable) linkPrintable.href = "/progress-reports/report?" + STUDENT_ID_KEY + "=" + encoded;
     if (linkCsv) linkCsv.href = API_BASE + "/report/csv?" + STUDENT_ID_KEY + "=" + encoded;
     if (linkPdf) linkPdf.href = API_BASE + "/report/pdf?" + STUDENT_ID_KEY + "=" + encoded;
+    const navRec = document.getElementById("navRecommendationsLink");
+    const navProg = document.getElementById("navProgressLink");
+    if (navRec) navRec.href = "/recommendations?" + STUDENT_ID_KEY + "=" + encoded;
+    if (navProg) navProg.href = "/progress-reports?" + STUDENT_ID_KEY + "=" + encoded;
   }
 
   function formatNumber(val, decimals) {

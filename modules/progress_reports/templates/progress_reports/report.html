@@ -4,9 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Progress Report - {{ student_id }} | Skill Bridge</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
   <link rel="stylesheet" href="{{ url_for('progress_reports.static', filename='progress_reports/css/progress.css') }}">
 </head>
 <body class="sb-body sb-report-body">
+  {% set active_nav = 'progress_reports' %}
+  {% set nav_recommendations_url = '/recommendations?student_id=' ~ (student_id|urlencode) %}
+  {% set nav_progress_url = '/progress-reports?student_id=' ~ (student_id|urlencode) %}
+  {% include 'partials/navbar.html' %}
+
   <div class="sb-report-shell">
     <!-- Action Toolbar (hidden when printing) -->
     <nav class="sb-report-toolbar no-print" aria-label="Report actions">
