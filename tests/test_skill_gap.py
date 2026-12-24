@@ -162,10 +162,10 @@ class TestSkillGapRoutes(unittest.TestCase):
         self.assertIn(b"Data Analyst", response.data)
 
     def test_root_redirects_to_dashboard(self):
-        """Standalone GET / should redirect cleanly to /skill-gap."""
+        """Integrated GET / should serve the canonical Learner Profile landing page."""
         response = self.client.get("/", follow_redirects=False)
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/skill-gap", response.headers["Location"])
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Learner Profiles", response.data)
 
     def test_careers_api(self):
         """GET /api/skill-gap/careers should return all predefined careers."""
@@ -241,10 +241,10 @@ class TestSkillGapRoutes(unittest.TestCase):
         self.assertIn(b'id="summaryCategory">Analytics<', response.data)
 
     def test_health_endpoint(self):
-        """GET /health should return OK status for container health checks."""
+        """GET /health should return OK status for the integrated SkillBridge app."""
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"status": "ok", "module": "skill_gap"})
+        self.assertEqual(response.get_json(), {"status": "ok", "module": "skillbridge"})
 
 
 if __name__ == "__main__":

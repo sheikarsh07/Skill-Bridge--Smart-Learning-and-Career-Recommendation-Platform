@@ -1,7 +1,8 @@
+
 """Main Flask application for SkillBridge.
 
-Connects all four team modules onto a single server (port 5000) backed by
-one shared SQLite database (data/skillbridge.db):
+Connects all four team modules onto a single server (port 5000)
+backed by one shared SQLite database (data/skillbridge.db):
   - Module 1: Learner Profile Management  (/)
   - Module 2: Skill Gap Analysis          (/skill-gap)
   - Module 3: Learning Recommendations    (/recommendations)
@@ -14,10 +15,18 @@ from flask import Flask, jsonify, request
 
 from modules.learner_profile.db import get_db_path, init_db
 from modules.learner_profile.routes import learner_profile_bp
-from modules.progress_reports import init_db as init_progress_db, progress_reports_bp
-from modules.progress_reports.database import DB_ENV_VAR as PROGRESS_DB_ENV_VAR
+
+from modules.progress_reports import (
+    init_db as init_progress_db,
+    progress_reports_bp,
+)
+from modules.progress_reports.database import (
+    DB_ENV_VAR as PROGRESS_REPORTS_DB_ENV_VAR,
+)
+
 from modules.recommendations import recommendations_bp
 from modules.recommendations.engine import recommend_courses
+
 from modules.skill_gap import skill_gap_bp
 
 
@@ -51,18 +60,18 @@ def create_app(db_path=None):
 
     app = Flask(__name__)
 
-    # Use one shared SQLite file for all DB-backed modules.
-    # Module 4 tables are prefixed with "progress_" so they coexist cleanly.
+    # Resolve one shared SQLite database path for all modules.
     shared_db_path = get_db_path(db_path)
-    if db_path is not None:
-        app.config["DB_PATH"] = str(shared_db_path)
-    app.config[PROGRESS_DB_ENV_VAR] = str(shared_db_path)
 
-    # Initialize database schemas
+    app.config["DB_PATH"] = str(shared_db_path)
+    app.config[PROGRESS_REPORTS_DB_ENV_VAR] = str(shared_db_path)
+
+    # Initialize both database schemas in the same SQLite file.
     init_db(db_path=shared_db_path)
     init_progress_db(db_path=shared_db_path)
 
-    # Register all four team module blueprints
+    # Register all four team modules.
+    # Learner Profile provides the canonical "/" landing page.
     app.register_blueprint(learner_profile_bp)
     app.register_blueprint(skill_gap_bp)
     app.register_blueprint(recommendations_bp)
@@ -165,11 +174,9 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    # Docker-compatible configuration
     host = os.environ.get("FLASK_HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "5000"))
 
-    # Debug mode disabled by default
     debug = os.environ.get(
         "FLASK_DEBUG", "false"
     ).lower() == "true"
