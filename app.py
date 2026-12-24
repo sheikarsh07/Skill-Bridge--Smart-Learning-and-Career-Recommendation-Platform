@@ -1,17 +1,27 @@
+"""Main Flask application for SkillBridge.
 
-"""Main Flask application for SkillBridge."""
+Connects all four team modules onto a single server (port 5000) backed by
+one shared SQLite database (data/skillbridge.db):
+  - Module 1: Learner Profile Management  (/)
+  - Module 2: Skill Gap Analysis          (/skill-gap)
+  - Module 3: Learning Recommendations    (/recommendations)
+  - Module 4: Progress Tracking & Reports (/progress-reports)
+"""
 
 import os
 
-from flask import Flask, jsonify, redirect, url_for, request
+from flask import Flask, jsonify, request
 
-from modules.learner_profile.db import init_db
+from modules.learner_profile.db import get_db_path, init_db
 from modules.learner_profile.routes import learner_profile_bp
-from modules.skill_gap import skill_gap_bp
+from modules.progress_reports import init_db as init_progress_db, progress_reports_bp
+from modules.progress_reports.database import DB_ENV_VAR as PROGRESS_DB_ENV_VAR
+from modules.recommendations import recommendations_bp
 from modules.recommendations.engine import recommend_courses
+from modules.skill_gap import skill_gap_bp
 
 
-# Course data for recommendation engine
+# Course data kept for backwards compatibility with POST /recommend
 courses = [
     {
         "name": "Python Programming",
@@ -37,24 +47,26 @@ courses = [
 
 
 def create_app(db_path=None):
-    """Create and configure the Flask application."""
+    """Create and configure the integrated SkillBridge Flask application."""
 
     app = Flask(__name__)
 
+    # Use one shared SQLite file for all DB-backed modules.
+    # Module 4 tables are prefixed with "progress_" so they coexist cleanly.
+    shared_db_path = get_db_path(db_path)
     if db_path is not None:
-        app.config["DB_PATH"] = db_path
+        app.config["DB_PATH"] = str(shared_db_path)
+    app.config[PROGRESS_DB_ENV_VAR] = str(shared_db_path)
 
-    # Initialize shared SQLite database
-    init_db(db_path=db_path)
+    # Initialize database schemas
+    init_db(db_path=shared_db_path)
+    init_progress_db(db_path=shared_db_path)
 
-    # Register team modules
+    # Register all four team module blueprints
     app.register_blueprint(learner_profile_bp)
     app.register_blueprint(skill_gap_bp)
-
-    # Home page
-    @app.route("/")
-    def home():
-        return redirect(url_for("skill_gap.skill_gap_page"))
+    app.register_blueprint(recommendations_bp)
+    app.register_blueprint(progress_reports_bp)
 
     # General health check
     @app.route("/health")
@@ -82,11 +94,12 @@ def create_app(db_path=None):
             "modules": [
                 "Learner Profile Management",
                 "Skill Gap Analysis",
-                "Course Recommendations"
+                "Learning Recommendations",
+                "Progress Tracking & Reports"
             ]
         }), 200
 
-    # Course recommendation API
+    # Legacy course recommendation API (kept for compatibility)
     @app.route("/recommend", methods=["POST"])
     def recommend():
         data = request.get_json(silent=True)
@@ -152,7 +165,6 @@ app = create_app()
 
 
 if __name__ == "__main__":
-
     # Docker-compatible configuration
     host = os.environ.get("FLASK_HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "5000"))

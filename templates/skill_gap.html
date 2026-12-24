@@ -62,30 +62,29 @@
                 </div>
 
                 <div class="nav-section">
-                    <p class="nav-label">Team Platform Roadmap</p>
-                    <ul class="roadmap-list" aria-label="Other team modules">
-                        <li class="roadmap-item">
-                            <span class="roadmap-dot"></span>
-                            <div>
-                                <span class="roadmap-title">Learner Profile</span>
-                                <span class="roadmap-meta">Module 1 &middot; Team</span>
-                            </div>
-                        </li>
-                        <li class="roadmap-item">
-                            <span class="roadmap-dot"></span>
-                            <div>
-                                <span class="roadmap-title">Recommendations</span>
-                                <span class="roadmap-meta">Module 3 &middot; Team</span>
-                            </div>
-                        </li>
-                        <li class="roadmap-item">
-                            <span class="roadmap-dot"></span>
-                            <div>
-                                <span class="roadmap-title">Progress &amp; Reports</span>
-                                <span class="roadmap-meta">Module 4 &middot; Team</span>
-                            </div>
-                        </li>
-                    </ul>
+                    <p class="nav-label">Platform Modules</p>
+                    <a href="/" class="nav-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>Learner Profile</span>
+                    </a>
+                    <a id="navRecommendationsLink" href="/recommendations" class="nav-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                        </svg>
+                        <span>Recommendations</span>
+                    </a>
+                    <a id="navProgressLink" href="/progress-reports" class="nav-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                        <span>Progress &amp; Reports</span>
+                    </a>
                 </div>
             </nav>
 
@@ -93,8 +92,8 @@
                 <div class="module-pill">
                     <span class="status-dot"></span>
                     <div>
-                        <p class="module-pill-title">Module 2 Standalone</p>
-                        <p class="module-pill-sub">API Ready &middot; Flask Blueprint</p>
+                        <p class="module-pill-title">Integrated Platform</p>
+                        <p class="module-pill-sub">All 4 Modules Connected</p>
                     </div>
                 </div>
             </div>
@@ -127,6 +126,7 @@
                         <span>Load Sample</span>
                     </button>
                     <button type="button" class="btn btn-ghost" id="clearAllBtn">Clear Skills</button>
+                    <a href="/recommendations" class="btn btn-primary" id="goToRecommendationsBtn">Get Recommendations &rarr;</a>
                 </div>
             </header>
 

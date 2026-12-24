@@ -11,7 +11,12 @@
     <!-- Top Header & Student Selector -->
     <header class="sb-header">
       <div class="sb-header-brand">
-        <span class="sb-brand-badge">Skill Bridge</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="sb-brand-badge" style="margin-bottom:0;">Skill Bridge</span>
+          <a class="sb-btn sb-btn-outline-light" href="/" style="padding:4px 10px;font-size:0.8rem;">Learner Profile</a>
+          <a class="sb-btn sb-btn-outline-light" href="/skill-gap" style="padding:4px 10px;font-size:0.8rem;">Skill Gap</a>
+          <a class="sb-btn sb-btn-outline-light" href="/recommendations?student_id={{ student_id|urlencode }}" style="padding:4px 10px;font-size:0.8rem;">Recommendations</a>
+        </div>
         <h1 class="sb-title">Progress Tracking &amp; Reports</h1>
         <p class="sb-subtitle">Monitor course completion, assessment performance, and exportable student learning reports.</p>
       </div>

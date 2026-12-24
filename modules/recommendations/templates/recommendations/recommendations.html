@@ -16,8 +16,8 @@
       </div>
       <nav class="rec-nav" aria-label="Skill Bridge modules">
         <a class="rec-btn rec-btn-outline-light" href="/">Learner Profile</a>
-        <a class="rec-btn rec-btn-outline-light" href="/skill-gap">Skill Gap</a>
-        <a class="rec-btn rec-btn-outline-light" href="/progress-reports">Progress Reports</a>
+        <a class="rec-btn rec-btn-outline-light" href="/skill-gap?role={{ initial_bundle.skill_gap.target_role|urlencode }}&amp;skills={{ initial_bundle.skill_gap.existing_skills|join(',')|urlencode }}{% if request.args.get('student_id') %}&amp;student_id={{ request.args.get('student_id')|urlencode }}{% endif %}">Skill Gap</a>
+        <a class="rec-btn rec-btn-outline-light" href="/progress-reports{% if request.args.get('student_id') %}?student_id={{ request.args.get('student_id')|urlencode }}{% endif %}">Progress Reports</a>
       </nav>
     </header>
 
