@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Progress Tracking Dashboard | Skill Bridge</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
   <link rel="stylesheet" href="{{ url_for('progress_reports.static', filename='progress_reports/css/progress.css') }}">
 </head>
 <body class="sb-body" data-student-id="{{ student_id }}">
   <div class="sb-page">
-    <!-- Top Header & Student Selector -->
+    {% set active_nav = 'progress_reports' %}
+    {% set nav_recommendations_url = '/recommendations?student_id=' ~ (student_id|urlencode) %}
+    {% set nav_progress_url = '/progress-reports?student_id=' ~ (student_id|urlencode) %}
+    {% include 'partials/navbar.html' %}
+
+    <!-- Page Header & Student Selector -->
     <header class="sb-header">
       <div class="sb-header-brand">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <span class="sb-brand-badge" style="margin-bottom:0;">Skill Bridge</span>
-          <a class="sb-btn sb-btn-outline-light" href="/" style="padding:4px 10px;font-size:0.8rem;">Learner Profile</a>
-          <a class="sb-btn sb-btn-outline-light" href="/skill-gap" style="padding:4px 10px;font-size:0.8rem;">Skill Gap</a>
-          <a class="sb-btn sb-btn-outline-light" href="/recommendations?student_id={{ student_id|urlencode }}" style="padding:4px 10px;font-size:0.8rem;">Recommendations</a>
-        </div>
         <h1 class="sb-title">Progress Tracking &amp; Reports</h1>
         <p class="sb-subtitle">Monitor course completion, assessment performance, and exportable student learning reports.</p>
       </div>

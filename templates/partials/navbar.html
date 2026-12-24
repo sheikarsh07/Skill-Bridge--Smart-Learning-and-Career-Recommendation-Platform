@@ -1,0 +1,52 @@
+{# Reusable global navigation bar shared across all 4 SkillBridge modules.
+   Expected context variable:
+     - active_nav: 'learner_profile' | 'skill_gap' | 'recommendations' | 'progress_reports'
+   Optional URL overrides (preserve query params like student_id, role, skills):
+     - nav_profile_url, nav_skill_gap_url, nav_recommendations_url, nav_progress_url
+#}
+<header class="sb-global-nav no-print">
+  <div class="sb-global-nav__inner">
+    <a class="sb-global-nav__brand" href="{{ nav_profile_url|default('/') }}" aria-label="SkillBridge Home">
+      <span class="sb-global-nav__mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 18V8a2 2 0 0 1 2-2h4" />
+          <path d="M20 18V8a2 2 0 0 0-2-2h-4" />
+          <path d="M2 18h20" />
+          <path d="M10 6h4" />
+          <path d="M8 14c1.2-2.5 2.6-3.7 4-3.7s2.8 1.2 4 3.7" />
+        </svg>
+      </span>
+      <span class="sb-global-nav__brand-text">
+        <span class="sb-global-nav__name">SkillBridge</span>
+        <span class="sb-global-nav__tagline">Smart Learning Platform</span>
+      </span>
+    </a>
+
+    <nav class="sb-global-nav__links" aria-label="SkillBridge Modules">
+      <a
+        id="navLearnerProfileLink"
+        href="{{ nav_profile_url|default('/') }}"
+        class="sb-global-nav__link{% if active_nav == 'learner_profile' %} is-active{% endif %}"
+        {% if active_nav == 'learner_profile' %}aria-current="page"{% endif %}
+      >Learner Profile</a>
+      <a
+        id="navSkillGapLink"
+        href="{{ nav_skill_gap_url|default('/skill-gap') }}"
+        class="sb-global-nav__link{% if active_nav == 'skill_gap' %} is-active{% endif %}"
+        {% if active_nav == 'skill_gap' %}aria-current="page"{% endif %}
+      >Skill Gap</a>
+      <a
+        id="navRecommendationsLink"
+        href="{{ nav_recommendations_url|default('/recommendations') }}"
+        class="sb-global-nav__link{% if active_nav == 'recommendations' %} is-active{% endif %}"
+        {% if active_nav == 'recommendations' %}aria-current="page"{% endif %}
+      >Recommendations</a>
+      <a
+        id="navProgressLink"
+        href="{{ nav_progress_url|default('/progress-reports') }}"
+        class="sb-global-nav__link{% if active_nav == 'progress_reports' %} is-active{% endif %}"
+        {% if active_nav == 'progress_reports' %}aria-current="page"{% endif %}
+      >Progress Reports</a>
+    </nav>
+  </div>
+</header>

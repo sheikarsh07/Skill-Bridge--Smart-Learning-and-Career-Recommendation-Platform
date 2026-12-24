@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Learning Recommendations | Skill Bridge</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
   <link rel="stylesheet" href="{{ url_for('recommendations.static', filename='recommendations/css/recommendations.css') }}">
 </head>
 <body class="rec-body">
   <div class="rec-page">
+    {% set active_nav = 'recommendations' %}
+    {% set nav_skill_gap_url = '/skill-gap?role=' ~ (initial_bundle.skill_gap.target_role|urlencode) ~ '&skills=' ~ (initial_bundle.skill_gap.existing_skills|join(',')|urlencode) ~ (('&student_id=' ~ (request.args.get('student_id')|urlencode)) if request.args.get('student_id') else '') %}
+    {% set nav_progress_url = '/progress-reports' ~ (('?student_id=' ~ (request.args.get('student_id')|urlencode)) if request.args.get('student_id') else '') %}
+    {% include 'partials/navbar.html' %}
+
     <header class="rec-header">
       <div class="rec-header-brand">
-        <span class="rec-brand-badge">Skill Bridge</span>
         <h1 class="rec-title">Learning Recommendation System</h1>
         <p class="rec-subtitle">Personalized courses matched to your Skill Gap analysis, existing skills, and career interests.</p>
       </div>
-      <nav class="rec-nav" aria-label="Skill Bridge modules">
-        <a class="rec-btn rec-btn-outline-light" href="/">Learner Profile</a>
-        <a class="rec-btn rec-btn-outline-light" href="/skill-gap?role={{ initial_bundle.skill_gap.target_role|urlencode }}&amp;skills={{ initial_bundle.skill_gap.existing_skills|join(',')|urlencode }}{% if request.args.get('student_id') %}&amp;student_id={{ request.args.get('student_id')|urlencode }}{% endif %}">Skill Gap</a>
-        <a class="rec-btn rec-btn-outline-light" href="/progress-reports{% if request.args.get('student_id') %}?student_id={{ request.args.get('student_id')|urlencode }}{% endif %}">Progress Reports</a>
-      </nav>
     </header>
 
     <main class="rec-container">
