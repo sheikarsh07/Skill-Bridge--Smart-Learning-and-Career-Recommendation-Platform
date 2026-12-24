@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Progress Tracking Dashboard | Skill Bridge</title>
+  <link rel="stylesheet" href="{{ url_for('progress_reports.static', filename='progress_reports/css/progress.css') }}">
+</head>
+<body class="sb-body" data-student-id="{{ student_id }}">
+  <div class="sb-page">
+    <!-- Top Header & Student Selector -->
+    <header class="sb-header">
+      <div class="sb-header-brand">
+        <span class="sb-brand-badge">Skill Bridge</span>
+        <h1 class="sb-title">Progress Tracking &amp; Reports</h1>
+        <p class="sb-subtitle">Monitor course completion, assessment performance, and exportable student learning reports.</p>
+      </div>
+
+      <div class="sb-header-controls">
+        <form id="student-switch-form" class="sb-student-form" method="get" action="{{ url_for('progress_reports.progress_dashboard_page') }}">
+          <div class="sb-field sb-field-inline">
+            <label for="student-id-input">Student ID</label>
+            <input
+              id="student-id-input"
+              name="student_id"
+              type="text"
+              maxlength="64"
+              list="student-id-options"
+              value="{{ student_id }}"
+              placeholder="e.g., STU-001"
+              required
+            >
+            <datalist id="student-id-options">
+              {% for sid in students %}
+                <option value="{{ sid }}"></option>
+              {% endfor %}
+            </datalist>
+          </div>
+          <button type="submit" id="load-student-btn" class="sb-btn sb-btn-primary">Load</button>
+        </form>
+
+        <div class="sb-export-actions">
+          <a id="link-printable-report" class="sb-btn sb-btn-outline-light" href="{{ url_for('progress_reports.printable_report_page', student_id=student_id) }}" target="_blank" rel="noopener">Printable Report</a>
+          <a id="link-download-csv" class="sb-btn sb-btn-outline-light" href="{{ url_for('progress_reports.download_csv_report_api', student_id=student_id) }}">Download CSV</a>
+          <a id="link-download-pdf" class="sb-btn sb-btn-accent" href="{{ url_for('progress_reports.download_pdf_report_api', student_id=student_id) }}">Download PDF</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="sb-container">
+      <!-- Feedback / Loading Banner -->
+      <div id="status-banner" class="sb-alert sb-hidden" role="status" aria-live="polite"></div>
+
+      <!-- Summary KPI Cards -->
+      <section class="sb-kpi-grid" aria-label="Course and assessment summary">
+        <article class="sb-card sb-kpi-card">
+          <span class="sb-kpi-label">Total Courses</span>
+          <strong id="kpi-total-courses" class="sb-kpi-value">{{ dashboard.total_courses }}</strong>
+          <span class="sb-kpi-meta">Active for <span id="active-student-label">{{ student_id }}</span></span>
+        </article>
+
+        <article class="sb-card sb-kpi-card sb-kpi-completed">
+          <span class="sb-kpi-label">Completed</span>
+          <strong id="kpi-completed-courses" class="sb-kpi-value">{{ dashboard.completed_courses }}</strong>
+          <span class="sb-kpi-meta">100% finished</span>
+        </article>
+
+        <article class="sb-card sb-kpi-card sb-kpi-ongoing">
+          <span class="sb-kpi-label">Ongoing</span>
+          <strong id="kpi-ongoing-courses" class="sb-kpi-value">{{ dashboard.ongoing_courses }}</strong>
+          <span class="sb-kpi-meta">In progress</span>
+        </article>
+
+        <article class="sb-card sb-kpi-card sb-kpi-pending">
+          <span class="sb-kpi-label">Pending</span>
+          <strong id="kpi-pending-courses" class="sb-kpi-value">{{ dashboard.pending_courses }}</strong>
+          <span class="sb-kpi-meta">Not started (0%)</span>
+        </article>
+
+        <article class="sb-card sb-kpi-card sb-kpi-score">
+          <span class="sb-kpi-label">Avg Assessment Score</span>
+          <strong id="kpi-average-score" class="sb-kpi-value">{{ '%.2f'|format(dashboard.average_assessment_score) }}%</strong>
+          <span class="sb-kpi-meta"><span id="kpi-total-assessments">{{ dashboard.total_assessments }}</span> recorded</span>
+        </article>
+      </section>
+
+      <!-- Overall Progress Bar -->
+      <section class="sb-card sb-overall-section" aria-label="Overall completion progress">
+        <div class="sb-overall-header">
+          <div>
+            <h2 class="sb-section-title">Overall Completion</h2>
+            <p class="sb-muted">Average completion across all enrolled courses.</p>
+          </div>
+          <span id="overall-completion-text" class="sb-overall-percent">{{ '%.2f'|format(dashboard.overall_completion) }}%</span>
+        </div>
+        <div class="sb-progress-track sb-progress-track-lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ dashboard.overall_completion }}">
+          <div id="overall-completion-bar" class="sb-progress-fill sb-progress-overall" style="width: {{ dashboard.overall_completion }}%;"></div>
+        </div>
+      </section>
+
+      <!-- Course-wise Progress -->
+      <section class="sb-card" aria-label="Course-wise progress">
+        <div class="sb-section-header">
+          <div>
+            <h2 class="sb-section-title">Course-wise Progress</h2>
+            <p class="sb-muted">Track completion percentage, automatic status, and average assessment score per course.</p>
+          </div>
+          <span id="loading-indicator" class="sb-loading sb-hidden">Syncing...</span>
+        </div>
+
+        <div id="courses-list" class="sb-course-list">
+          {% if dashboard.course_progress %}
+            {% for course in dashboard.course_progress %}
+              <article class="sb-course-item" data-course-id="{{ course.id }}">
+                <div class="sb-course-top">
+                  <div>
+                    <h3 class="sb-course-name">
+                      {{ course.course_name }}
+                      {% if course.course_code %}
+                        <span class="sb-course-code">{{ course.course_code }}</span>
+                      {% endif %}
+                    </h3>
+                    <p class="sb-course-meta">
+                      Category: {{ course.category }}
+                      {% if course.target_skill %} &middot; Target Skill: {{ course.target_skill }}{% endif %}
+                      &middot; Assessments: {{ course.assessment_count }}
+                      &middot; Avg Score: {{ '%.1f'|format(course.average_score) }}%
+                    </p>
+                  </div>
+                  <div class="sb-course-right">
+                    <span class="sb-badge sb-badge-{{ course.status|lower }}">{{ course.status }}</span>
+                    <strong class="sb-course-pct">{{ '%.1f'|format(course.completion_percentage) }}%</strong>
+                  </div>
+                </div>
+                <div class="sb-progress-track">
+                  <div class="sb-progress-fill sb-fill-{{ course.status|lower }}" style="width: {{ course.completion_percentage }}%;"></div>
+                </div>
+                {% if course.notes %}
+                  <p class="sb-course-notes">{{ course.notes }}</p>
+                {% endif %}
+                <div class="sb-course-actions">
+                  <button type="button" class="sb-btn sb-btn-sm sb-btn-secondary js-select-course" data-course-id="{{ course.id }}" data-pct="{{ course.completion_percentage }}" data-notes="{{ course.notes }}">Update Progress</button>
+                  <button type="button" class="sb-btn sb-btn-sm sb-btn-danger js-delete-course" data-course-id="{{ course.id }}" data-course-name="{{ course.course_name }}">Delete</button>
+                </div>
+              </article>
+            {% endfor %}
+          {% else %}
+            <div class="sb-empty-state">No courses recorded for <strong>{{ student_id }}</strong> yet. Add a course below to start tracking progress.</div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Forms Grid: Add Course, Update Progress, Record Assessment -->
+      <section class="sb-forms-grid" aria-label="Tracking forms">
+        <!-- Add Course Form -->
+        <article class="sb-card">
+          <h2 class="sb-section-title">Add Course</h2>
+          <p class="sb-muted sb-form-desc">Enroll a new course for the active student.</p>
+          <form id="add-course-form" class="sb-form" novalidate>
+            <div class="sb-field">
+              <label for="course-name">Course Name *</label>
+              <input id="course-name" name="course_name" type="text" placeholder="e.g., Python for Data Analysis" required>
+            </div>
+            <div class="sb-field-row">
+              <div class="sb-field">
+                <label for="course-code">Course Code</label>
+                <input id="course-code" name="course_code" type="text" placeholder="e.g., PY101">
+              </div>
+              <div class="sb-field">
+                <label for="course-category">Category</label>
+                <input id="course-category" name="category" type="text" placeholder="e.g., Data Science" value="General">
+              </div>
+            </div>
+            <div class="sb-field-row">
+              <div class="sb-field">
+                <label for="course-skill">Target Skill</label>
+                <input id="course-skill" name="target_skill" type="text" placeholder="e.g., Python">
+              </div>
+              <div class="sb-field">
+                <label for="course-completion">Completion (%)</label>
+                <input id="course-completion" name="completion_percentage" type="number" min="0" max="100" step="0.1" value="0">
+              </div>
+            </div>
+            <div class="sb-field">
+              <label for="course-notes">Notes</label>
+              <input id="course-notes" name="notes" type="text" placeholder="Optional milestone or note">
+            </div>
+            <button type="submit" class="sb-btn sb-btn-primary sb-btn-block">Add Course</button>
+          </form>
+        </article>
+
+        <!-- Update Course Progress Form -->
+        <article class="sb-card">
+          <h2 class="sb-section-title">Update Progress</h2>
+          <p class="sb-muted sb-form-desc">Status updates automatically (0% Pending, 1&ndash;99% Ongoing, 100% Completed).</p>
+          <form id="update-progress-form" class="sb-form" novalidate>
+            <div class="sb-field">
+              <label for="update-course-id">Select Course *</label>
+              <select id="update-course-id" name="course_id" required>
+                <option value="">-- Choose a course --</option>
+                {% for course in dashboard.course_progress %}
+                  <option value="{{ course.id }}">{{ course.course_name }} ({{ '%.1f'|format(course.completion_percentage) }}%)</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="sb-field">
+              <label for="update-completion">New Completion Percentage (%) *</label>
+              <input id="update-completion" name="completion_percentage" type="number" min="0" max="100" step="0.1" placeholder="0 to 100" required>
+            </div>
+            <div class="sb-field">
+              <label for="update-notes">Progress Notes</label>
+              <textarea id="update-notes" name="notes" rows="3" placeholder="Optional update note (leave blank to keep existing notes)"></textarea>
+            </div>
+            <button type="submit" class="sb-btn sb-btn-primary sb-btn-block">Save Progress</button>
+          </form>
+        </article>
+
+        <!-- Record Assessment Form -->
+        <article class="sb-card">
+          <h2 class="sb-section-title">Add Assessment</h2>
+          <p class="sb-muted sb-form-desc">Record obtained and total marks. Percentages are computed automatically.</p>
+          <form id="add-assessment-form" class="sb-form" novalidate>
+            <div class="sb-field">
+              <label for="assessment-course-id">Course *</label>
+              <select id="assessment-course-id" name="course_id" required>
+                <option value="">-- Choose a course --</option>
+                {% for course in dashboard.course_progress %}
+                  <option value="{{ course.id }}">{{ course.course_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="sb-field">
+              <label for="assessment-title">Assessment Title *</label>
+              <input id="assessment-title" name="assessment_title" type="text" placeholder="e.g., Module 1 Quiz" required>
+            </div>
+            <div class="sb-field-row">
+              <div class="sb-field">
+                <label for="assessment-type">Type</label>
+                <select id="assessment-type" name="assessment_type">
+                  {% for atype in assessment_types %}
+                    <option value="{{ atype }}">{{ atype }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="sb-field">
+                <label for="assessment-date">Date</label>
+                <input id="assessment-date" name="assessment_date" type="date">
+              </div>
+            </div>
+            <div class="sb-field-row">
+              <div class="sb-field">
+                <label for="obtained-marks">Obtained Marks *</label>
+                <input id="obtained-marks" name="obtained_marks" type="number" min="0" step="0.01" placeholder="e.g., 18" required>
+              </div>
+              <div class="sb-field">
+                <label for="total-marks">Total Marks *</label>
+                <input id="total-marks" name="total_marks" type="number" min="0.01" step="0.01" placeholder="e.g., 20" required>
+              </div>
+            </div>
+            <div class="sb-field">
+              <label for="assessment-remarks">Remarks</label>
+              <input id="assessment-remarks" name="remarks" type="text" placeholder="Optional feedback">
+            </div>
+            <button type="submit" class="sb-btn sb-btn-primary sb-btn-block">Record Assessment</button>
+          </form>
+        </article>
+      </section>
+
+      <!-- Assessment History -->
+      <section class="sb-card" aria-label="Assessment history">
+        <div class="sb-section-header">
+          <div>
+            <h2 class="sb-section-title">Assessment History</h2>
+            <p class="sb-muted">Recorded quizzes, assignments, exams, projects, and labs.</p>
+          </div>
+          <span class="sb-pill">Average: <strong id="assessment-avg-pill">{{ '%.2f'|format(dashboard.average_assessment_score) }}%</strong></span>
+        </div>
+
+        <div class="sb-table-wrap">
+          <table class="sb-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Course</th>
+                <th>Title</th>
+                <th>Type</th>
+                <th class="sb-num">Marks</th>
+                <th class="sb-num">Score (%)</th>
+                <th>Remarks</th>
+                <th class="sb-num">Action</th>
+              </tr>
+            </thead>
+            <tbody id="assessments-tbody">
+              {% if assessments %}
+                {% for item in assessments %}
+                  <tr>
+                    <td>{{ item.assessment_date }}</td>
+                    <td>{{ item.course_name }}</td>
+                    <td>{{ item.assessment_title }}</td>
+                    <td><span class="sb-tag">{{ item.assessment_type }}</span></td>
+                    <td class="sb-num">{{ '%.1f'|format(item.obtained_marks) }} / {{ '%.1f'|format(item.total_marks) }}</td>
+                    <td class="sb-num"><strong>{{ '%.2f'|format(item.percentage) }}%</strong></td>
+                    <td>{{ item.remarks or '-' }}</td>
+                    <td class="sb-num">
+                      <button type="button" class="sb-btn sb-btn-sm sb-btn-danger js-delete-assessment" data-assessment-id="{{ item.id }}">Delete</button>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="8" class="sb-table-empty">No assessments recorded yet.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Recent Report History -->
+      <section class="sb-card" aria-label="Report export history">
+        <div class="sb-section-header">
+          <div>
+            <h2 class="sb-section-title">Report Generation History</h2>
+            <p class="sb-muted">Recent HTML, CSV, and PDF reports generated for this student.</p>
+          </div>
+        </div>
+        <div class="sb-table-wrap">
+          <table class="sb-table">
+            <thead>
+              <tr>
+                <th>Generated (UTC)</th>
+                <th>Format</th>
+                <th class="sb-num">Courses</th>
+                <th class="sb-num">Completion</th>
+                <th class="sb-num">Assessments</th>
+                <th class="sb-num">Avg Score</th>
+              </tr>
+            </thead>
+            <tbody id="report-history-tbody">
+              {% if report_history %}
+                {% for entry in report_history %}
+                  <tr>
+                    <td>{{ entry.generated_at }}</td>
+                    <td><span class="sb-tag sb-tag-format">{{ entry.report_format|upper }}</span></td>
+                    <td class="sb-num">{{ entry.total_courses }}</td>
+                    <td class="sb-num">{{ '%.2f'|format(entry.overall_completion) }}%</td>
+                    <td class="sb-num">{{ entry.total_assessments }}</td>
+                    <td class="sb-num">{{ '%.2f'|format(entry.average_score) }}%</td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="6" class="sb-table-empty">No reports exported yet.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('progress_reports.static', filename='progress_reports/js/progress.js') }}"></script>
+</body>
+</html>

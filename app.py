@@ -1,10 +1,17 @@
 
-from flask import Flask, request, jsonify, redirect, url_for
+"""Main Flask application for SkillBridge."""
 
-from modules.recommendations.engine import recommend_courses
+import os
+
+from flask import Flask, jsonify, redirect, url_for, request
+
+from modules.learner_profile.db import init_db
+from modules.learner_profile.routes import learner_profile_bp
 from modules.skill_gap import skill_gap_bp
+from modules.recommendations.engine import recommend_courses
 
 
+# Course data for recommendation engine
 courses = [
     {
         "name": "Python Programming",
@@ -29,23 +36,41 @@ courses = [
 ]
 
 
-def create_app():
+def create_app(db_path=None):
+    """Create and configure the Flask application."""
+
     app = Flask(__name__)
 
-    # Register Skill Gap Analysis module
+    if db_path is not None:
+        app.config["DB_PATH"] = db_path
+
+    # Initialize shared SQLite database
+    init_db(db_path=db_path)
+
+    # Register team modules
+    app.register_blueprint(learner_profile_bp)
     app.register_blueprint(skill_gap_bp)
 
-    # Home page redirects to Skill Gap dashboard
+    # Home page
     @app.route("/")
     def home():
         return redirect(url_for("skill_gap.skill_gap_page"))
 
-    # Health check endpoint
+    # General health check
     @app.route("/health")
     def health():
         return jsonify({
             "status": "ok",
-            "module": "skill_gap"
+            "module": "skillbridge"
+        }), 200
+
+    # API health check
+    @app.route("/api/health", methods=["GET"])
+    def health_check():
+        return jsonify({
+            "success": True,
+            "message": "SkillBridge API is running.",
+            "data": {"status": "ok"}
         }), 200
 
     # Overall platform status
@@ -55,10 +80,11 @@ def create_app():
             "message": "Welcome to Skill Bridge",
             "status": "Application running",
             "modules": [
-                "Course Recommendations",
-                "Skill Gap Analysis"
+                "Learner Profile Management",
+                "Skill Gap Analysis",
+                "Course Recommendations"
             ]
-        })
+        }), 200
 
     # Course recommendation API
     @app.route("/recommend", methods=["POST"])
@@ -78,22 +104,66 @@ def create_app():
                 "error": "Skills and interests must be lists"
             }), 400
 
-        if not all(isinstance(item, str) for item in skills + interests):
+        if not all(
+            isinstance(item, str)
+            for item in skills + interests
+        ):
             return jsonify({
                 "error": "Skills and interests must contain strings"
             }), 400
 
-        results = recommend_courses(skills, interests, courses)
+        results = recommend_courses(
+            skills,
+            interests,
+            courses
+        )
 
         return jsonify({
             "recommendations": results
-        })
+        }), 200
+
+    # Error handlers
+    @app.errorhandler(404)
+    def handle_not_found(_error):
+        return jsonify({
+            "success": False,
+            "error": "Endpoint not found."
+        }), 404
+
+    @app.errorhandler(405)
+    def handle_method_not_allowed(_error):
+        return jsonify({
+            "success": False,
+            "error": "HTTP method not allowed for this endpoint."
+        }), 405
+
+    @app.errorhandler(500)
+    def handle_internal_error(_error):
+        return jsonify({
+            "success": False,
+            "error": "An unexpected server error occurred."
+        }), 500
 
     return app
 
 
+# Create Flask application
 app = create_app()
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+
+    # Docker-compatible configuration
+    host = os.environ.get("FLASK_HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", "5000"))
+
+    # Debug mode disabled by default
+    debug = os.environ.get(
+        "FLASK_DEBUG", "false"
+    ).lower() == "true"
+
+    app.run(
+        host=host,
+        port=port,
+        debug=debug
+    )

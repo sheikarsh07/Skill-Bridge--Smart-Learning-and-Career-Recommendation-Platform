@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning Recommendations | Skill Bridge</title>
+  <link rel="stylesheet" href="{{ url_for('recommendations.static', filename='recommendations/css/recommendations.css') }}">
+</head>
+<body class="rec-body">
+  <div class="rec-page">
+    <header class="rec-header">
+      <div class="rec-header-brand">
+        <span class="rec-brand-badge">Skill Bridge</span>
+        <h1 class="rec-title">Learning Recommendation System</h1>
+        <p class="rec-subtitle">Personalized courses matched to your Skill Gap analysis, existing skills, and career interests.</p>
+      </div>
+      <nav class="rec-nav" aria-label="Skill Bridge modules">
+        <a class="rec-btn rec-btn-outline-light" href="/">Learner Profile</a>
+        <a class="rec-btn rec-btn-outline-light" href="/skill-gap">Skill Gap</a>
+        <a class="rec-btn rec-btn-outline-light" href="/progress-reports">Progress Reports</a>
+      </nav>
+    </header>
+
+    <main class="rec-container">
+      <div id="rec-status-banner" class="rec-alert rec-hidden" role="status" aria-live="polite"></div>
+
+      <!-- Mode Switcher & Input Panels -->
+      <section class="rec-card">
+        <div class="rec-tabs" role="tablist" aria-label="Recommendation mode">
+          <button type="button" id="tab-skill-gap" class="rec-tab rec-tab-active" role="tab" aria-selected="true" aria-controls="panel-skill-gap">
+            From Skill Gap Analysis
+          </button>
+          <button type="button" id="tab-custom" class="rec-tab" role="tab" aria-selected="false" aria-controls="panel-custom">
+            Custom Skills &amp; Interests
+          </button>
+        </div>
+
+        <!-- Skill Gap Driven Form -->
+        <div id="panel-skill-gap" class="rec-tab-panel" role="tabpanel" aria-labelledby="tab-skill-gap">
+          <p class="rec-muted">Select your target career role and enter the skills you already have. We will call the Skill Gap module to detect missing skills and recommend a prioritized learning path.</p>
+          <form id="skill-gap-rec-form" class="rec-form" novalidate>
+            <div class="rec-field-grid">
+              <div class="rec-field">
+                <label for="sg-target-role">Target Career Role *</label>
+                <select id="sg-target-role" name="target_role" required>
+                  {% for career in careers %}
+                    <option value="{{ career.name }}" {% if career.name == initial_bundle.skill_gap.target_role %}selected{% endif %}>
+                      {{ career.name }} ({{ career.category }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="rec-field">
+                <label for="sg-learner-skills">Current Skills (comma-separated)</label>
+                <input
+                  id="sg-learner-skills"
+                  name="learner_skills"
+                  type="text"
+                  value="{{ initial_bundle.skill_gap.existing_skills|join(', ') }}"
+                  placeholder="e.g., Python, SQL, Git"
+                >
+              </div>
+              <div class="rec-field">
+                <label for="sg-interests">Career Interests (optional, comma-separated)</label>
+                <input
+                  id="sg-interests"
+                  name="interests"
+                  type="text"
+                  list="rec-interest-options"
+                  value="{{ initial_bundle.interests|join(', ') }}"
+                  placeholder="e.g., Analytics, AI"
+                >
+              </div>
+            </div>
+            <button type="submit" class="rec-btn rec-btn-primary">Analyze Gap &amp; Recommend Courses</button>
+          </form>
+        </div>
+
+        <!-- Custom Skills & Interests Form -->
+        <div id="panel-custom" class="rec-tab-panel rec-hidden" role="tabpanel" aria-labelledby="tab-custom">
+          <p class="rec-muted">Enter specific skills you want to build and your areas of interest to get ranked course matches directly from the recommendation engine.</p>
+          <form id="custom-rec-form" class="rec-form" novalidate>
+            <div class="rec-field-grid rec-field-grid-2">
+              <div class="rec-field">
+                <label for="custom-skills">Skills (comma-separated)</label>
+                <input
+                  id="custom-skills"
+                  name="skills"
+                  type="text"
+                  placeholder="e.g., Python, SQL, Statistics"
+                >
+              </div>
+              <div class="rec-field">
+                <label for="custom-interests">Interests (comma-separated)</label>
+                <input
+                  id="custom-interests"
+                  name="interests"
+                  type="text"
+                  list="rec-interest-options"
+                  placeholder="e.g., Data Science, Machine Learning"
+                >
+              </div>
+            </div>
+            <button type="submit" class="rec-btn rec-btn-primary">Get Recommendations</button>
+          </form>
+        </div>
+
+        <datalist id="rec-interest-options">
+          {% for interest in available_interests %}
+            <option value="{{ interest }}"></option>
+          {% endfor %}
+        </datalist>
+      </section>
+
+      <!-- Skill Gap Summary Card -->
+      <section id="rec-skill-gap-summary" class="rec-card">
+        <div class="rec-summary-top">
+          <div>
+            <h2 class="rec-section-title">Skill Gap Snapshot &mdash; <span id="sg-role-label">{{ initial_bundle.skill_gap.target_role }}</span></h2>
+            <p class="rec-muted">Coverage based on required entry-level skills for this role.</p>
+          </div>
+          <span id="sg-coverage-text" class="rec-coverage-pct">{{ '%.1f'|format(initial_bundle.skill_gap.coverage_percentage) }}%</span>
+        </div>
+
+        <div class="rec-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ initial_bundle.skill_gap.coverage_percentage }}">
+          <div id="sg-coverage-bar" class="rec-progress-fill" style="width: {{ initial_bundle.skill_gap.coverage_percentage }}%;"></div>
+        </div>
+
+        <div class="rec-chips-grid">
+          <div>
+            <h3 class="rec-mini-title">Matched Skills</h3>
+            <div id="sg-matched-chips" class="rec-chip-list">
+              {% if initial_bundle.skill_gap.matched_skills %}
+                {% for skill in initial_bundle.skill_gap.matched_skills %}
+                  <span class="rec-chip rec-chip-matched">{{ skill }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="rec-muted">None yet.</span>
+              {% endif %}
+            </div>
+          </div>
+          <div>
+            <h3 class="rec-mini-title">Missing Skills (Targeted Below)</h3>
+            <div id="sg-missing-chips" class="rec-chip-list">
+              {% if initial_bundle.skill_gap.missing_skills %}
+                {% for skill in initial_bundle.skill_gap.missing_skills %}
+                  <span class="rec-chip rec-chip-missing">{{ skill }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="rec-chip rec-chip-matched">All required skills matched!</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommended Courses -->
+      <section class="rec-card">
+        <div class="rec-section-header">
+          <div>
+            <h2 class="rec-section-title">Recommended Courses</h2>
+            <p class="rec-muted" id="rec-results-subtitle">Ranked by skill match (+2 per skill) and interest alignment (+3 per interest).</p>
+          </div>
+          <span id="rec-count-pill" class="rec-pill">{{ initial_bundle.recommendations|length }} match(es)</span>
+        </div>
+
+        <div id="rec-results-grid" class="rec-course-grid">
+          {% if initial_bundle.recommendations %}
+            {% for rec in initial_bundle.recommendations %}
+              <article class="rec-course-card">
+                <div class="rec-course-head">
+                  <h3 class="rec-course-title">{{ rec.course }}</h3>
+                  <span class="rec-score-badge">Score {{ rec.score }}</span>
+                </div>
+                <div class="rec-meta-row">
+                  <span class="rec-tag">{{ rec.category }}</span>
+                  <span class="rec-tag rec-tag-level">{{ rec.level }}</span>
+                  <span class="rec-meta-text">{{ rec.duration }}</span>
+                </div>
+                <p class="rec-course-desc">{{ rec.description }}</p>
+                <p class="rec-course-reason"><strong>Why:</strong> {{ rec.reason }}</p>
+                {% if rec.matched_skills %}
+                  <div class="rec-chip-list">
+                    {% for skill in rec.matched_skills %}
+                      <span class="rec-chip rec-chip-skill">{{ skill }}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                <div class="rec-course-footer">
+                  <span class="rec-provider">{{ rec.provider }}</span>
+                  {% if rec.url %}
+                    <a class="rec-btn rec-btn-sm rec-btn-secondary" href="{{ rec.url }}" target="_blank" rel="noopener">Open Resource &rarr;</a>
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          {% else %}
+            <div class="rec-empty">No missing skills left to recommend for this role, or no matching courses were found.</div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Curated Learning Catalog -->
+      <section class="rec-card">
+        <div class="rec-section-header">
+          <div>
+            <h2 class="rec-section-title">Full Learning Resource Catalog</h2>
+            <p class="rec-muted">{{ courses|length }} curated courses aligned with Skill Bridge career roles.</p>
+          </div>
+        </div>
+        <div class="rec-table-wrap">
+          <table class="rec-table">
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Category</th>
+                <th>Level</th>
+                <th>Duration</th>
+                <th>Skills Covered</th>
+                <th>Resource</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for course in courses %}
+                <tr>
+                  <td><strong>{{ course.name }}</strong></td>
+                  <td>{{ course.category }}</td>
+                  <td><span class="rec-tag rec-tag-level">{{ course.level }}</span></td>
+                  <td>{{ course.duration }}</td>
+                  <td>{{ course.skills|join(', ') }}</td>
+                  <td>
+                    {% if course.url %}
+                      <a href="{{ course.url }}" target="_blank" rel="noopener">View</a>
+                    {% else %}
+                      -
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('recommendations.static', filename='recommendations/js/recommendations.js') }}"></script>
+</body>
+</html>

@@ -1,13 +1,19 @@
 
-# Python cache and bytecode
+# Python bytecode and cache
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Virtual environments
+# Python virtual environments
 .venv/
 venv/
 env/
+
+# Local SQLite databases
+data/
+*.db
+*.sqlite
+*.sqlite3
 
 # Environment variables and secrets
 .env
@@ -15,12 +21,12 @@ env/
 !.env.example
 *.local
 
-# Testing and coverage
+# Testing and coverage artifacts
 .pytest_cache/
 .coverage
 htmlcov/
 
-# IDE files
+# IDE settings
 .vscode/
 .idea/
 

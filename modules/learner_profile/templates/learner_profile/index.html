@@ -1,0 +1,178 @@
+{% extends "learner_profile/base.html" %}
+
+{% block title %}Learner Profiles — SkillBridge{% endblock %}
+{% block nav_directory_class %}active{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Learner Profiles</h1>
+      <p class="page-subtitle">
+        Register students, choose a target career path, and manage existing skills and completed courses.
+      </p>
+    </div>
+    <a href="#register-section" class="btn btn-primary mobile-register-cta">
+      + Register Learner
+    </a>
+  </div>
+
+  <div class="directory-layout">
+    <!-- Left Column: Saved Learners Directory -->
+    <section class="card directory-card" aria-labelledby="directory-heading">
+      <div class="card-header directory-header">
+        <div class="header-with-count">
+          <h2 id="directory-heading" class="card-title">Saved Profiles</h2>
+          <span id="learner-count-badge" class="count-badge">—</span>
+        </div>
+
+        <div class="directory-controls">
+          <div class="search-field">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="input input-sm"
+              placeholder="Search name, email, or institution..."
+              aria-label="Search learner profiles"
+            />
+          </div>
+          <select id="career-filter" class="input input-sm select-compact" aria-label="Filter by target career">
+            <option value="">All Careers</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="directory-loading" class="state-box">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Loading saved learner profiles...</span>
+      </div>
+
+      <div id="directory-error" class="alert alert-error hidden" role="alert"></div>
+
+      <div id="directory-empty" class="empty-state hidden">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <line x1="19" y1="8" x2="19" y2="14"></line>
+            <line x1="22" y1="11" x2="16" y2="11"></line>
+          </svg>
+        </div>
+        <h3 class="empty-title" id="empty-state-title">No learner profiles yet</h3>
+        <p class="empty-text" id="empty-state-text">
+          Use the registration form to add the first student profile to the database.
+        </p>
+      </div>
+
+      <ul id="learner-list" class="learner-list hidden" aria-label="Registered learners"></ul>
+    </section>
+
+    <!-- Right Column: Registration Form -->
+    <aside id="register-section" class="card register-card" aria-labelledby="register-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="register-heading" class="card-title">Register Learner</h2>
+          <p class="card-subtitle">Fields marked with <span class="required-mark">*</span> are required.</p>
+        </div>
+      </div>
+
+      <form id="register-form" class="form-stack" novalidate>
+        <div id="register-alert" class="alert alert-error hidden" role="alert"></div>
+
+        <div class="form-group">
+          <label for="reg-full-name" class="label">Full Name <span class="required-mark">*</span></label>
+          <input
+            type="text"
+            id="reg-full-name"
+            name="full_name"
+            class="input"
+            placeholder="e.g., Asha Rao"
+            autocomplete="name"
+            required
+          />
+          <p class="field-error hidden" data-error-for="full_name"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email" class="label">Email Address <span class="required-mark">*</span></label>
+          <input
+            type="email"
+            id="reg-email"
+            name="email"
+            class="input"
+            placeholder="e.g., asha.rao@college.edu"
+            autocomplete="email"
+            required
+          />
+          <p class="field-error hidden" data-error-for="email"></p>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="reg-phone" class="label">Phone Number</label>
+            <input
+              type="tel"
+              id="reg-phone"
+              name="phone"
+              class="input"
+              placeholder="+91 98765 43210"
+              autocomplete="tel"
+            />
+            <p class="field-error hidden" data-error-for="phone"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-target-career" class="label">Target Career <span class="required-mark">*</span></label>
+            <select id="reg-target-career" name="target_career" class="input" required>
+              <option value="">Select career...</option>
+            </select>
+            <p class="field-error hidden" data-error-for="target_career"></p>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="reg-education" class="label">Education Level</label>
+            <select id="reg-education" name="education_level" class="input">
+              <option value="">Select level...</option>
+            </select>
+            <p class="field-error hidden" data-error-for="education_level"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-year" class="label">Year of Study</label>
+            <select id="reg-year" name="year_of_study" class="input">
+              <option value="">Select year...</option>
+            </select>
+            <p class="field-error hidden" data-error-for="year_of_study"></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-institution" class="label">Institution / College</label>
+          <input
+            type="text"
+            id="reg-institution"
+            name="institution"
+            class="input"
+            placeholder="e.g., National Institute of Technology"
+          />
+          <p class="field-error hidden" data-error-for="institution"></p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="register-submit" class="btn btn-primary btn-full">
+            Create Learner Profile
+          </button>
+        </div>
+      </form>
+    </aside>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('learner_profile.static', filename='index.js') }}"></script>
+{% endblock %}

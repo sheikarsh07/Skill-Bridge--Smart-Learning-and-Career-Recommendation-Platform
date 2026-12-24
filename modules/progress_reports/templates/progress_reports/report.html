@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Progress Report - {{ student_id }} | Skill Bridge</title>
+  <link rel="stylesheet" href="{{ url_for('progress_reports.static', filename='progress_reports/css/progress.css') }}">
+</head>
+<body class="sb-body sb-report-body">
+  <div class="sb-report-shell">
+    <!-- Action Toolbar (hidden when printing) -->
+    <nav class="sb-report-toolbar no-print" aria-label="Report actions">
+      <a class="sb-btn sb-btn-secondary" href="{{ url_for('progress_reports.progress_dashboard_page', student_id=student_id) }}">&larr; Back to Dashboard</a>
+      <div class="sb-export-actions">
+        <button type="button" class="sb-btn sb-btn-primary" onclick="window.print()">Print Report</button>
+        <a class="sb-btn sb-btn-secondary" href="{{ url_for('progress_reports.download_csv_report_api', student_id=student_id) }}">Download CSV</a>
+        <a class="sb-btn sb-btn-accent" href="{{ url_for('progress_reports.download_pdf_report_api', student_id=student_id) }}">Download PDF</a>
+      </div>
+    </nav>
+
+    <article class="sb-card sb-report-sheet">
+      <header class="sb-report-header">
+        <div>
+          <span class="sb-brand-badge sb-brand-badge-dark">Skill Bridge</span>
+          <h1 class="sb-report-title">Student Learning Progress Report</h1>
+          <p class="sb-muted">Smart Learning and Career Recommendation Platform &middot; Member 4 Module</p>
+        </div>
+        <div class="sb-report-meta">
+          <div><span class="sb-meta-label">Student ID:</span> <strong>{{ report.student_id }}</strong></div>
+          <div><span class="sb-meta-label">Generated (UTC):</span> {{ report.generated_at }}</div>
+        </div>
+      </header>
+
+      <!-- Student Summary / Overall Statistics -->
+      <section class="sb-report-section">
+        <h2 class="sb-section-title">Learning Summary &amp; Statistics</h2>
+        <div class="sb-kpi-grid sb-kpi-grid-report">
+          <div class="sb-stat-box">
+            <span class="sb-kpi-label">Total Courses</span>
+            <strong class="sb-stat-value">{{ report.summary.total_courses }}</strong>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-kpi-label">Completed</span>
+            <strong class="sb-stat-value sb-text-completed">{{ report.summary.completed_courses }}</strong>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-kpi-label">Ongoing</span>
+            <strong class="sb-stat-value sb-text-ongoing">{{ report.summary.ongoing_courses }}</strong>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-kpi-label">Pending</span>
+            <strong class="sb-stat-value sb-text-pending">{{ report.summary.pending_courses }}</strong>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-kpi-label">Overall Completion</span>
+            <strong class="sb-stat-value">{{ '%.2f'|format(report.summary.overall_completion) }}%</strong>
+          </div>
+          <div class="sb-stat-box">
+            <span class="sb-kpi-label">Avg Assessment Score</span>
+            <strong class="sb-stat-value">{{ '%.2f'|format(report.summary.average_assessment_score) }}%</strong>
+          </div>
+        </div>
+
+        <div class="sb-overall-report-bar">
+          <div class="sb-progress-track sb-progress-track-lg">
+            <div class="sb-progress-fill sb-progress-overall" style="width: {{ report.summary.overall_completion }}%;"></div>
+          </div>
+          <span class="sb-muted">{{ report.summary.total_assessments }} assessment(s) recorded across {{ report.summary.total_courses }} course(s).</span>
+        </div>
+      </section>
+
+      {% if report.skill_gap_context %}
+      <section class="sb-report-section">
+        <h2 class="sb-section-title">Skill Gap Alignment</h2>
+        <p class="sb-report-paragraph">
+          <strong>Target Role:</strong> {{ report.skill_gap_context.target_role }} &nbsp;|&nbsp;
+          <strong>Coverage:</strong> {{ report.skill_gap_context.coverage_percentage }}%<br>
+          <strong>Matched Skills:</strong> {{ report.skill_gap_context.matched_skills|join(', ') or 'None' }}<br>
+          <strong>Missing Skills:</strong> {{ report.skill_gap_context.missing_skills|join(', ') or 'None' }}
+        </p>
+      </section>
+      {% endif %}
+
+      <!-- Course Progress Table -->
+      <section class="sb-report-section">
+        <h2 class="sb-section-title">Course Progress Details</h2>
+        {% if report.courses %}
+          <div class="sb-table-wrap">
+            <table class="sb-table">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Code</th>
+                  <th>Category</th>
+                  <th>Target Skill</th>
+                  <th class="sb-num">Progress</th>
+                  <th>Status</th>
+                  <th class="sb-num">Assessments</th>
+                  <th class="sb-num">Avg Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for course in report.courses %}
+                  <tr>
+                    <td><strong>{{ course.course_name }}</strong></td>
+                    <td>{{ course.course_code or '-' }}</td>
+                    <td>{{ course.category }}</td>
+                    <td>{{ course.target_skill or '-' }}</td>
+                    <td class="sb-num">{{ '%.1f'|format(course.completion_percentage) }}%</td>
+                    <td><span class="sb-badge sb-badge-{{ course.status|lower }}">{{ course.status }}</span></td>
+                    <td class="sb-num">{{ course.assessment_count }}</td>
+                    <td class="sb-num">{{ '%.1f'|format(course.average_score) }}%</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="sb-muted">No courses recorded for this student yet.</p>
+        {% endif %}
+      </section>
+
+      <!-- Assessment History Table -->
+      <section class="sb-report-section">
+        <h2 class="sb-section-title">Assessment History</h2>
+        {% if report.assessments %}
+          <div class="sb-table-wrap">
+            <table class="sb-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Course</th>
+                  <th>Assessment Title</th>
+                  <th>Type</th>
+                  <th class="sb-num">Marks</th>
+                  <th class="sb-num">Score (%)</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in report.assessments %}
+                  <tr>
+                    <td>{{ item.assessment_date }}</td>
+                    <td>{{ item.course_name }}</td>
+                    <td>{{ item.assessment_title }}</td>
+                    <td>{{ item.assessment_type }}</td>
+                    <td class="sb-num">{{ '%.1f'|format(item.obtained_marks) }} / {{ '%.1f'|format(item.total_marks) }}</td>
+                    <td class="sb-num"><strong>{{ '%.2f'|format(item.percentage) }}%</strong></td>
+                    <td>{{ item.remarks or '-' }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="sb-muted">No assessments recorded for this student yet.</p>
+        {% endif %}
+      </section>
+
+      <footer class="sb-report-footer">
+        <p>Generated by Skill Bridge &mdash; Progress Tracking and Report Generation Module.</p>
+      </footer>
+    </article>
+  </div>
+</body>
+</html>
