@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SkillBridge — Learner Profile{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('learner_profile.static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="{{ url_for('learner_profile.index_page') }}" aria-label="SkillBridge Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 18V8a2 2 0 0 1 2-2h4" />
+            <path d="M20 18V8a2 2 0 0 0-2-2h-4" />
+            <path d="M2 18h20" />
+            <path d="M10 6h4" />
+            <path d="M8 14c1.2-2.5 2.6-3.7 4-3.7s2.8 1.2 4 3.7" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">SkillBridge</span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-module">Learner Profile</span>
+        </span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Primary">
+        <a
+          href="{{ url_for('learner_profile.index_page') }}"
+          class="nav-link {% block nav_directory_class %}{% endblock %}"
+        >
+          Directory
+        </a>
+        <a
+          href="{{ url_for('learner_profile.index_page') }}#register-section"
+          class="nav-link"
+        >
+          Register
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>SkillBridge &middot; Learner Profile Management Module</span>
+      <span class="footer-note">Powered by Flask &amp; SQLite REST API</span>
+    </div>
+  </footer>
+
+  <!-- Toast notification area -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="{{ url_for('learner_profile.static', filename='common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,13 +1,20 @@
 # Python bytecode & caches
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
 # Python cache and bytecode
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Virtual environments
-.venv/
-venv/
-env/
+# Local SQLite database
+data/
+*.db
+*.sqlite
+*.sqlite3
 
 # Module-local & test SQLite databases
 *.db
@@ -32,8 +39,10 @@ htmlcov/
 .coverage
 htmlcov/
 
-# OS and IDE files
-.DS_Store
-Thumbs.db
+# IDE settings
 .vscode/
 .idea/
+
+# OS files
+.DS_Store
+Thumbs.db
