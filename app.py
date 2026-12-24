@@ -37,8 +37,9 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    # Respect PORT and FLASK_DEBUG environment variables for Docker compatibility.
+    # Respect PORT, FLASK_HOST, and FLASK_DEBUG environment variables for Docker compatibility.
+    # Debug mode defaults to False so the interactive debugger is never exposed accidentally.
     host = os.environ.get("FLASK_HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "5000"))
-    debug = os.environ.get("FLASK_DEBUG", "true").lower() == "true"
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
     app.run(host=host, port=port, debug=debug)
