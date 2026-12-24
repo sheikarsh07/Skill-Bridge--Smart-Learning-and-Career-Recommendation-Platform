@@ -845,6 +845,39 @@ h1, h2, h3, p, ul {
   align-items: start;
 }
 
+/* ---------- Connected Workflow Bar ---------- */
+
+.module-flow-bar {
+  margin-top: 14px;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background-color: var(--surface);
+  border-left: 3px solid var(--accent);
+}
+
+.module-flow-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.module-flow-subtitle {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.module-flow-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 /* ---------- Skills Chips ---------- */
 
 .inline-form {

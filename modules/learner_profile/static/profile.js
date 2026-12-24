@@ -38,6 +38,9 @@
   const statSkillsEl = document.getElementById("stat-skills");
   const statCoursesEl = document.getElementById("stat-courses");
   const statUpdatedEl = document.getElementById("stat-updated");
+  const linkSkillGap = document.getElementById("link-skill-gap");
+  const linkRecommendations = document.getElementById("link-recommendations");
+  const linkProgress = document.getElementById("link-progress");
 
   // Skills elements
   const skillsCountBadge = document.getElementById("skills-count-badge");
@@ -244,10 +247,37 @@
     });
   }
 
+  function updateModuleLinks() {
+    const p = state.profile;
+    if (!p) return;
+
+    const studentCode = `STU-${p.id}`;
+    const skillNames = (p.skills || []).map((s) => s.skill_name).join(",");
+
+    const gapParams = new URLSearchParams({
+      role: p.target_career,
+      skills: skillNames,
+      student_id: studentCode,
+    });
+    const recParams = new URLSearchParams({
+      role: p.target_career,
+      skills: skillNames,
+      student_id: studentCode,
+    });
+    const progressParams = new URLSearchParams({
+      student_id: studentCode,
+    });
+
+    if (linkSkillGap) linkSkillGap.href = `/skill-gap?${gapParams.toString()}`;
+    if (linkRecommendations) linkRecommendations.href = `/recommendations?${recParams.toString()}`;
+    if (linkProgress) linkProgress.href = `/progress-reports?${progressParams.toString()}`;
+  }
+
   function renderAll() {
     renderHeader();
     renderSkills();
     renderCourses();
+    updateModuleLinks();
   }
 
   async function refreshTimestamp() {
@@ -310,6 +340,7 @@
       state.profile.skills.sort((a, b) => a.skill_name.localeCompare(b.skill_name));
       skillInput.value = "";
       renderSkills();
+      updateModuleLinks();
       refreshTimestamp();
       SB.showToast(`Added skill "${res.data.skill_name}".`, "success");
     } catch (err) {
@@ -335,6 +366,7 @@
       );
       state.profile.skills = state.profile.skills.filter((s) => s.id !== skill.id);
       renderSkills();
+      updateModuleLinks();
       refreshTimestamp();
       SB.showToast(`Removed skill "${skill.skill_name}".`, "success");
     } catch (err) {

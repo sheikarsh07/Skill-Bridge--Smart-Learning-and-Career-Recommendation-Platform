@@ -26,18 +26,30 @@
         </span>
       </a>
 
-      <nav class="topbar-nav" aria-label="Primary">
+      <nav class="topbar-nav" aria-label="SkillBridge Modules">
         <a
           href="{{ url_for('learner_profile.index_page') }}"
           class="nav-link {% block nav_directory_class %}{% endblock %}"
         >
-          Directory
+          Learner Profiles
         </a>
         <a
-          href="{{ url_for('learner_profile.index_page') }}#register-section"
+          href="/skill-gap"
           class="nav-link"
         >
-          Register
+          Skill Gap
+        </a>
+        <a
+          href="/recommendations"
+          class="nav-link"
+        >
+          Recommendations
+        </a>
+        <a
+          href="/progress-reports"
+          class="nav-link"
+        >
+          Progress Reports
         </a>
       </nav>
     </div>

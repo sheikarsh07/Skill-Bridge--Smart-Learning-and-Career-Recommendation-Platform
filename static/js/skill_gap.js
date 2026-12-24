@@ -82,6 +82,10 @@
     const missingSkillsList = document.getElementById("missingSkillsList");
     const additionalCountBadge = document.getElementById("additionalCountBadge");
     const additionalSkillsList = document.getElementById("additionalSkillsList");
+    const navRecommendationsLink = document.getElementById("navRecommendationsLink");
+    const navProgressLink = document.getElementById("navProgressLink");
+    const goToRecommendationsBtn = document.getElementById("goToRecommendationsBtn");
+    const activeStudentId = new URLSearchParams(window.location.search).get("student_id") || "";
 
     function normalizeSkill(value) {
         return value.trim().replace(/\s+/g, " ").toLowerCase();
@@ -372,6 +376,23 @@
             "chip-additional",
             "No extra skills outside this role's requirements."
         );
+
+        // Keep links to Recommendations and Progress synced with active analysis.
+        const recParams = new URLSearchParams({
+            role: result.target_role || roleSelect.value,
+            skills: (result.existing_skills || []).join(","),
+        });
+        if (activeStudentId) {
+            recParams.set("student_id", activeStudentId);
+        }
+        const recHref = "/recommendations?" + recParams.toString();
+        if (navRecommendationsLink) navRecommendationsLink.href = recHref;
+        if (goToRecommendationsBtn) goToRecommendationsBtn.href = recHref;
+
+        if (navProgressLink && activeStudentId) {
+            navProgressLink.href =
+                "/progress-reports?" + new URLSearchParams({ student_id: activeStudentId }).toString();
+        }
     }
 
     function setLoading(isLoading) {
